@@ -75,7 +75,7 @@ Foam::tmp<Foam::volScalarField> Foam::GarzoDuftyConductivity::kappa
     //Kinetic conductivity
     const volScalarField kappak = 25*sqrtPi/64*
             (1+3./5*pow(1+e, 2)*(2*e-1)*alpha*g0)/
-            ((1-7/16*(1-e))*(1+e)*g0);
+            ((1-7./16*(1-e))*(1+e)*g0);
     //Contact conductivity
     const volScalarField kappac = kappak*6./5*(1+e)*alpha*g0;
     //Bulk conductivity
