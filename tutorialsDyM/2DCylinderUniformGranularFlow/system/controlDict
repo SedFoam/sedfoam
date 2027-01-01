@@ -14,7 +14,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-application     overSedDymFoam_rbgh;
+application     sedFoam_rbgh;
 
 startFrom       latestTime;
 

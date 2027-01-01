@@ -18,17 +18,26 @@ You need OpenFOAM to build the executable. SedFoam versions released after SedFo
 <li><a href="https://www.openfoam.com/download/installation.php">Install OpenFOAM</a>.
 </ul>
 
+<b>Supported OpenFOAM versions.</b> SedFoam is developed for the ESI version of OpenFOAM (openfoam.com). The continuous integration builds and tests SedFoam with OpenFOAM v2512 only; older ESI versions (v2006 and later) are expected to work but are not tested. The OpenFOAM Foundation versions (openfoam.org, versions 7 to 12) are not supported: the source code uses API functions (getOrDefault, get) that only exist in the ESI version.
+
+<b>Executables.</b> Allwmake builds the libraries and three solvers in $FOAM_USER_APPBIN:
+<ul>
+<li><code>sedFoam_rbgh</code>: the main solver, for static or dynamic meshes (mesh motion, AMI, adaptive mesh refinement, overset; tutorialsDyM);
+<li><code>sedFoam_rbghMULES</code>: same solver with a MULES-limited transport of the volume fraction;
+<li><code>sedVegFoam_rbgh</code>: solver for flows through vegetation.
+</ul>
+
 To take full advantage of SedFoam the following additional tools should be installed.
 
 <ul>
-<li><a href="https://openfoamwiki.net/index.php/Contrib/swak4Foam">swak4Foam</A> extension combines many fonctionalities and is needed for the tutorials
+<li><a href="https://sourceforge.net/p/openfoam-extend/swak4Foam/">swak4Foam</A> extension combines many functionalities. It is needed only by the tutorials that use funkySetFields or groovyBC: RAS/1DOscill, RAS/2DChannel, RAS/2DCylinderGranularFlow, RAS/2DScour, RAS/2DScour_rec, RAS/3DScour and RAS/3DScourSqr. Check that the swak4Foam version you install supports your OpenFOAM version
 <li>Python usually comes pre-installed in Linux. However, if not installed or if you need a specific version, you can install Python with the following command:
 
         sudo apt install python3
 
 <li>the python package
     <a href="https://github.com/fluiddyn/fluidfoam">fluidfoam</A>
-    is needed for postprocessing of the tutorials.
+    is needed for postprocessing of the tutorials and for the tests. Some scripts use numpy.trapezoid, which requires NumPy 2.0 or later.
 </ul>
 
 Compilation is now done by performing the following steps:
@@ -36,12 +45,14 @@ Compilation is now done by performing the following steps:
 <ol>
 <li>Download the official SedFoam package:
 
-        git clone --recurse-submodules http://github.com/sedfoam/sedfoam
+        git clone --recurse-submodules https://github.com/sedfoam/sedfoam
+
+    The option --recurse-submodules is required: the wall functions (TurbulenceModels/wallFunctions) are a git submodule. Without them, Allwmake only prints a warning and the cases that use the Wilcox omega wall function fail at run time. If you already cloned the repository without it, run <code>git submodule update --init --recursive</code>.
 
 <li>Compile the program by running Allwmake:
 
         cd sedfoam
-        source $FOAM_ETC/bashrc # load the openfoam environment
+        source $WM_PROJECT_DIR/etc/bashrc # load the openfoam environment
         ./Allwmake
 
     The program should compile without problems and the binary

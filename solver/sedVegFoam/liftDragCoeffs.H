@@ -47,5 +47,5 @@ Kveg = dragbveg->K(magUb);
 
 volVectorField liftCoeff
 (
-    Cl*(beta*rhob + alpha*rhoa)*((-Ua + Ub) ^ fvc::curl(U))
+    Cl*(beta*rhob + alpha*rhoa)*((Ua - Ub) ^ fvc::curl(U))
 );

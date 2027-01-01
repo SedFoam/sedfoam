@@ -83,7 +83,15 @@ MuIPPressure::alphaEq
 ) const
 
 {
-    return alphaMax/(1+Bphi*da*magD*pow(pa/rhoa, -0.5));
+    volScalarField paSafe
+    (
+        max(pa, dimensionedScalar("paMin", pa.dimensions(), SMALL))
+    );
+
+    return alphaMax
+    /(
+        1 + Bphi*da*magD*pow(paSafe/rhoa, -0.5)
+    );
 }
 
 

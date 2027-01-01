@@ -20,7 +20,7 @@ system/fvSolution
 
 The file 'blockMesh' contains the description of the mesh (see \ref meshgen). The file 'controlDict' contains the runtime parameters such as the timestep and the output interval, etc... The files 'fvScheme' describes the numerical shemes for the different differential operators (temporal, divergence, laplacian) and the file 'fvSolution' describes the algebraic solvers and the associated tolerance for each equation as well as the PIMPLE algorithm controls such as the number of inner and outer iterations ...
 
-The keyword 'faceMomentum' in  the PIMPLE dictionary of the file system/fvSolution corresponds to solving the explicit shear stress terms at the cell faces and added in pEqn when set to false (the solver is using the code given in the pUf folder) and they are the cell centers and added in UEqn using the keyword 'faceMomentum' = true (the solver is using the code given in the pU folder) which is the default value.
+The keyword 'faceMomentum' in the PIMPLE dictionary of the file system/fvSolution selects where the explicit shear stress terms are computed. With 'faceMomentum' = true, they are computed at the cell faces and added in pEqn (the solver uses the code given in the pUf folder). With 'faceMomentum' = false, which is the default value, they are computed at the cell centers and added in UEqn (the solver uses the code given in the pU folder).
 
 The files that contain the specific input parameters for sedFoam are:
 
@@ -32,8 +32,8 @@ constant/forceProperties
 constant/ppProperties
 constant/granularRheologyProperties
 constant/kineticTheoryProperties
-constant/turbulenceProperties.phasea
-constant/turbulenceProperties.phaseb
+constant/turbulenceProperties.a
+constant/turbulenceProperties.b
 constant/twophaseRASProperties
 \endverbatim
 
@@ -66,9 +66,9 @@ alphaGel      | gel point              | 0.28         | 0.05-0.4     |  -       
 phiMax        | floc concentration     | 0.85         | 0.5-0.9      |  -           |
 rhoFloc       | floc density           | 1566.59      | 1050-2000    | kg/m^3       |
 alphaSmall    | Min. solid vol. frac.  | 1e-6         | 1e-9-1e-5    |  -           |
-alphaDiffusion| articifical Diffusivity| 0            | 0-1e-6       | m^2/s        |
-nuMax         | maximium viscosity     | 1            | 1e-2-1e6     | m^2/s        |
-nuFraMax      | maximium sed viscosity | 1e3          | 1e-2-1e6     | m^2/s        |
+alphaDiffusion| artificial Diffusivity| 0            | 0-1e-6       | m^2/s        |
+nuMax         | maximum viscosity     | 1            | 1e-2-1e6     | m^2/s        |
+nuFraMax      | maximum sed viscosity | 1e3          | 1e-2-1e6     | m^2/s        |
 nuMaxExp      | idem for Explicit terms| 1            | 1e-2-1e6     | m^2/s        |
 
 \subsection interfacialProperties File interfacialProperties
@@ -78,13 +78,39 @@ In the file 'transportProperties' the user can specified the input parameters li
 dragModela/b           |   description                                                      |
 -----------------------|--------------------------------------------------------------------|
 Ergun                  | for dense packing of spheres (consistent with Darcy's law)         |
-Gibilaro               |                                                                    |
-GidaspowErgunWenYu     |                                                                    |
-GidaspowSchillerNaumann|                                                                    |
+Gibilaro               | Gibilaro et al. (1985), fixed hindrance beta^(-2.8)                |
+GidaspowErgunWenYu     | Ergun for beta < 0.8, GidaspowSchillerNaumann above                 |
+GidaspowSchillerNaumann| Schiller-Naumann Cd with hindrance beta^(-hExp) (default model)    |
 SchillerNaumann        | for dilute suspensions at any Re_p                                 |
-SyamlalOBrien          |                                                                    |
-WenYu                  |                                                                    |
-Camenen                | for mud flocks (see Chauchat et al 2013)                            |
+SyamlalOBrien          | Syamlal and O'Brien (1988), based on Richardson-Zaki               |
+WenYu                  | Wen and Yu (1966), fixed hindrance beta^(-2.65)                    |
+DallaValle             | Cd = 0.4 + 24.4/Re with hindrance beta^(-hExp-1)                   |
+Engelund               | Engelund (1953) type drag law (coefficients aE and bE)             |
+Beetstra               | Beetstra et al. (2007) drag for monodisperse spheres               |
+
+In all drag models, the drag force per unit volume acting on the particle phase is \f$\alpha \beta K (\mathbf{u^b}-\mathbf{u^a})\f$. The notations are \f$U_r=\parallel\mathbf{u^b}-\mathbf{u^a}\parallel\f$, \f$d_{eff}=sF\, d\f$ (shape factor sF and diameter d of phase a) and \f$\nu^b,\rho^b\f$ for the fluid. The table below gives \f$K\f$ as implemented in the source code.
+
+Model                  | Drag parameter K                                                                                     | Particle Reynolds number
+-----------------------|------------------------------------------------------------------------------------------------------|--------------------------
+SchillerNaumann        | \f$0.75\, C_d \rho^b U_r / d_{eff}\f$, \f$C_d=24(1+0.15Re^{0.687})/Re\f$ if \f$Re\le1000\f$, 0.44 otherwise | \f$Re=U_r d_{eff}/\nu^b\f$
+GidaspowSchillerNaumann| same \f$C_d\f$, \f$K=0.75\, C_d \rho^b U_r \beta^{-hExp}/d_{eff}\f$                                     | \f$Re=\beta U_r d_{eff}/\nu^b\f$
+WenYu                  | same \f$C_d\f$, \f$K=0.75\, C_d \rho^b U_r \beta^{-2.65}/d_{eff}\f$                                     | \f$Re=U_r d_{eff}/\nu^b\f$
+Ergun                  | \f$150\,\alpha\nu^b\rho^b/(\beta d_{eff})^2+1.75\,\rho^b U_r/(\beta d_{eff})\f$                         | -
+GidaspowErgunWenYu     | Ergun if \f$\beta<0.8\f$, GidaspowSchillerNaumann otherwise                                            | \f$Re=\beta U_r d_{eff}/\nu^b\f$
+Gibilaro               | \f$(17.3/Re+0.336)\,\rho^b U_r \beta^{-2.8}/d_{eff}\f$                                                 | \f$Re=\beta U_r d_{eff}/\nu^b\f$
+DallaValle             | \f$0.75\, C_d \rho^b U_r \beta^{-hExp-1}/d_{eff}\f$, \f$C_d=0.4+24.4/Re\f$                               | \f$Re=U_r d_{eff}/\nu^b\f$
+SyamlalOBrien          | \f$0.75\, C_d \rho^b U_r/(d_{eff} V_r^2)\f$, \f$C_d=(0.63+4.8\sqrt{V_r/Re})^2\f$, \f$V_r\f$ from \f$A=\beta^{4.14}\f$ and \f$B=0.8\beta^{1.28}\f$ (\f$\beta\le0.85\f$) or \f$\beta^{2.65}\f$ | \f$Re=U_r d_{eff}/\nu^b\f$
+Engelund               | \f$\rho^b\nu^b/d^2\,[a_E\,\alpha^2/\beta+b_E\,\alpha Re/(0.6\,\beta^2)]\f$                               | \f$Re=U_r d/\nu^b\f$
+Beetstra               | \f$0.75\, C_d \rho^b U_r/d\f$, \f$C_d=24 F/(\beta Re)\f$ with the correction F of Beetstra et al. (2007) | \f$Re=U_r d/\nu^b\f$
+
+Engelund and Beetstra use the diameter d without the shape factor sF.
+
+<b>Hindrance exponent hExp and Richardson-Zaki exponent.</b> For the sedimentation of a homogeneous suspension in a closed column (zero mixture flux, no particle pressure), the momentum balance gives \f$K U_r=(\rho^a-\rho^b)g\f$ and the particle settling velocity is \f$w_s=\beta U_r\f$. Writing \f$w_s=w_0\beta^{n}\f$ (Richardson and Zaki, 1954), the models above give:
+<ul>
+<li>GidaspowSchillerNaumann and DallaValle: \f$n=hExp+2\f$ in the Stokes regime (\f$n=4.65\f$ for the default hExp = 2.65) and \f$n=1+hExp/2\f$ in the inertial regime (constant \f$C_d\f$);
+<li>WenYu: \f$n=3.65\f$ in the Stokes regime;
+<li>SchillerNaumann: \f$n=1\f$ (no hindrance).
+</ul>
 
 
 
@@ -98,6 +124,14 @@ JohnsonJackson           | default model (for spheres)                          
 Hsu                      | model for spheres, Fr represents an elastic modulus                |
 MerckelbachKranenburg    | model for mud (based on fractal dimension)                         |
 Chauchat                 | model for mud (see Chauchat et al., 2013)                          |
+
+The contact pressure $p^{ff}$ given by each model, as implemented in the source code ($lpha_{min}$ = alphaMinFriction):
+<ul>
+<li>JohnsonJackson: $p^{ff}=Fr\,(lpha-lpha_{min})^{\eta_0}/(lpha_{max}-lpha)^{\eta_1}$ for $lpha\gelpha_{min}$, with $lpha_{max}-lpha$ bounded below by $10^{-3}$;
+<li>Hsu: $p^{ff}=Fr\,(lpha-lpha_{min})^{\eta_0}\,[1+\sin(\pi(x-1/2))]$ with $x=(lpha-lpha_{min})/(lpha_{max}-lpha_{min})$;
+<li>MerckelbachKranenburg: $p^{ff}=Fr\,lpha^{N}$ with $N=2/(3-\eta_0)$ ($\eta_0$ is the fractal dimension, $\eta_0<3$);
+<li>Chauchat: $p^{ff}=Fr\,[(1-(lpha-lpha_{min})/lpha_{max})^{-N}-1]$ for $lpha\gelpha_{min}$, with $N=2/(3-\eta_0)$ ($\eta_0<3$).
+</ul>
 
 Depending on the ppModel, the following parameters need to be specified:
 
@@ -131,9 +165,9 @@ MuIv               | mu(Iv) friction model in the viscous regime                
 FluidViscosityModel|   description                                                     |
 -------------------|-------------------------------------------------------------------|
 none               | effective viscosity = pure fluid viscosity                        |
-Einstein           | Einstein (1906) viscosity model for dilute supensions             |
-KriegerDougherty   | Krieger and Dougherty (1959) viscosity model for dense supensions |
-BoyerEtAl          | Boyet et al. (2011) viscosity model for dense supensions          |
+Einstein           | Einstein (1906) viscosity model for dilute suspensions             |
+KriegerDougherty   | Krieger and Dougherty (1959) viscosity model for dense suspensions |
+BoyerEtAl          | Boyer et al. (2011) viscosity model for dense suspensions          |
 
 
 The following list of parameters can be modified from the 'granularRheologyProperties' file:
@@ -149,6 +183,11 @@ n               | exponent. effective visc. |    2.5       | 1-3          |  -  
 BulkFactor      | coef for 2nd viscosity    |    0         | 0-10         |  -           |
 Dsmall          | regularisation param.     |    1e-6      | 1e-4-1e-9    |  1/s         |
 relaxPa         | relaxation factor for Pa  |    1.0       | 1e-9-1       |  -           |
+alpha_c         | critical vol. fraction (dilatancy) | 0.585 | 0.55-0.6     |  -           |
+K_dila          | dilatancy coefficient     |    0         | 0-40         |  -           |
+PaMin           | min. particle pressure in mu(I)|  1e-6   | 1e-9-1e-3    |  Pa          |
+tau_inv_min     | min. inverse relax. time for Pa| 1e-12   | 1e-12-1      |  1/s         |
+cohesion        | cohesion (granularCohesion on) |    0    | 0-1e4        |  Pa          |
 
 
 Additionally, the switch 'granularDilatancy' found in the file 'granularRheologyProperties' is used to incorporate dilatancy effects in the model. This feature is important to capture the coupling between the pore
@@ -247,11 +286,13 @@ initTheta5      | initial phase of 5th order wave  |    0         | 0-359       
 tilt            | to mimic bedslope with gradPMEAN |    0         | 0 or 1       |  -           |
 Cvm             | virtual mass force coef.         |    0         | 0-10         | -            |
 Cl              | Lift force coef.                 |    0         | 0-10         | -            |
-Ct              | Ct model coef. nuEffa=Ct^2 nutb  |    0         | 0-1          | -            |
+Ct              | Ct model coef. nuEffa=Ct^2 nutb, isotropic stress 2/3 Ct^2 kb (not with kinetic theory) |    0  | 0-1 | - |
+fluidIsotropicTurbStress | add -2/3 rhob beta k delta_ij to the fluid stress (RAS) | false | true or false | boolean |
 InitFreeze      | Freeze solid phase               |    0         | 0, 1 or 2    | -            |
 fixbeddepth     | depth below which to freeze      |    0         | 0 to max(Y)  | m            |
 ClipUa          | impose U.a=U.b for alpha<alphaSmall|    0         | 0 or 1       | -            |
 writeTau        | write shear stress tensors       |    false     | true or false| boolean      |
+writeMomentumBudget| write momentum budget terms   |    false     | true or false| boolean      |
 debugInfo       | show debugging information       |    false     | true or false| boolean      |
 spongeLayer     | sponge layer                     |    false     | true or false| boolean      |
 xSmin           | min. X position for sponge layer |    0         | min(X)-max(X)| m            |
@@ -259,9 +300,9 @@ xSmax           | max. X position for sponge layer |    0         | min(X)-max(X
 
 
 
-\subsection turbulencePropertiesphaseb File turbulenceProperties.phaseb
+\subsection turbulencePropertiesphaseb File turbulenceProperties.b
 
-In the file 'turbulenceProperties.phaseb' the user can specify the turbulence model to be used for the fluid phase:
+In the file 'turbulenceProperties.b' the user can specify the turbulence model to be used for the fluid phase:
 
 simulationType     |   description                                                     |
 -------------------|-------------------------------------------------------------------|
@@ -275,17 +316,20 @@ RASModel                |   description                                         
 ------------------------|-------------------------------------------------------------------|
 twophaseMixingLength    | two-phase flow mixing length model (see chauchat et al. 2017, GMD)|
 twophasekEpsilon        | two-phase flow k-epsilon model (see chauchat et al. 2017, GMD)    |
-twophaseLaunderSharmaKE | two-phase flow k-epsilon model from Launder and Sharma            |
 twophasekOmega          | two-phase flow k-omega model (see chauchat et al. 2017, GMD)      |
 twophasekOmegaSAS       | two-phase flow k-omega SAS model                                  |
+twophaseMixingLengthConst| two-phase flow mixing length model, variant (see source header)  |
+twophaseMixingLengthBerzi| two-phase flow mixing length model, Berzi variant               |
+twophasekEpsilonVeg     | two-phase flow k-epsilon model with vegetation (sedVegFoam)       |
+twophasekOmegaVeg       | two-phase flow k-omega model with vegetation (sedVegFoam)         |
 
-Coefficients of the turbulence models can be modified in the file *turbulenceproperties.phaseb* using the dictionaries *twophasekOmegaCoeffs*, *twophasekOmegaSASCoeffs*, *twophaseMixingLengthCoeffs* and *twophasekEpsilonCoeffs*. Values for the different turbulence models can be found in the tutorials.
+Coefficients of the turbulence models can be modified in the file *turbulenceProperties.b* using the dictionaries *twophasekOmegaCoeffs*, *twophasekOmegaSASCoeffs*, *twophaseMixingLengthCoeffs* and *twophasekEpsilonCoeffs*. Values for the different turbulence models can be found in the tutorials.
 
-If simulationType=LES is selected, the user needs to specify a turbulence model using the keyword 'LESModel' in the 'LES' dictionnary. For the moment, only the dynamic Lagragian sub-grid scale model from Meneveau et al. (1996) can be used with the keyword *fluidDynamicLagrangian*
+If simulationType=LES is selected, the user needs to specify a turbulence model using the keyword 'LESModel' in the 'LES' dictionary. Two sub-grid scale models are available: the dynamic Lagrangian model from Meneveau et al. (1996) with the keyword *fluidDynamicLagrangian*, and the Smagorinsky model with the keyword *fluidSmagorinsky*.
 
-\subsection turbulencePropertiesphasea File turbulenceProperties.phasea
+\subsection turbulencePropertiesphasea File turbulenceProperties.a
 
-In the file 'turbulenceProperties.phasea' the user can specify the turbulence model to be used for the solid phase:
+In the file 'turbulenceProperties.a' the user can specify the turbulence model to be used for the solid phase:
 
 simulationType     |   description                                                     |
 -------------------|-------------------------------------------------------------------|
@@ -294,7 +338,7 @@ LES                | Large-Eddy Simulation turbulence model                     
 
 No RAS model is available for the solid phase. When fluid turbulence is modeled using a RAS model, simulationType keyword should be laminar for the solid phase. 
 
-If simulationType=LES is selected, the user needs to specify a turbulence model using the keyword 'LESModel' in the 'LES' dictionary. For the moment, only the dynamic Lagragian sub-grid scale model from Meneveau et al. (1996) can be used with the keyword *solidDynamicLagrangian*
+If simulationType=LES is selected, the user needs to specify a turbulence model using the keyword 'LESModel' in the 'LES' dictionary. Two sub-grid scale models are available: the dynamic Lagrangian model from Meneveau et al. (1996) with the keyword *partDynamicLagrangian*, and the Smagorinsky model with the keyword *partSmagorinsky*.
 
 \subsection twophaseRASProperties File twophaseRASProperties
 
@@ -302,18 +346,20 @@ In the file 'twophaseRASProperties' the user can specified the input parameters 
 
 parameter       | description                      |    default   |     range      |    units     |
 ----------------|----------------------------------|--------------|----------------|--------------|
-SUSread         | turbulent Schmidt number         |    0         | 0-3 (0 for LES)|  -           |
+SUS             | inverse of turbulent Schmidt nb. |    0         | 0-3 (0 for LES)|  -           |
+SUSaniso        | switch for anisotropic suspension|    false     | true or false  |  boolean     |
+SUS_I           | isotropic part (SUSaniso on)     |    1         | 0-1            |  -           |
+SUS_A           | anisotropic part (SUSaniso on)   |    0         | 0-1            |  -           |
 SUSlocal        | switch to turn on local SUS model|    false     | true or false  |  boolean     |
-Usmall          | min. u* value for local SUS      |  1e-6        | 1e-9-1e-4      | m/s          |
-Cmu             | Cmu constant for k-eps or k-omega|  0.09        | 0.09           | -            |
+Usmall          | min. u* for local SUS (read from transportProperties)|  1e-6 | 1e-9-1e-4 | m/s |
 B               | empirical parameter for turb drag|  0.25        | 0.1-1          | -            |
-kSmall          | min. Tp value for turb. drag     |  1e-6        | 1e-9-1e-4      | m^2/s^2      |
-TpSmall         | min. Tp value for turb. drag     |  1e-6        | 1e-9-1e-4      |  kg/m^3/s    |
-nutMax          | max. eddy viscosity value        |  -           | 5e-3-1e1       | m^2/s        |
+Tpsmall         | min. Tp value for turb. drag     |  1e-6        | 1e-9-1e-4      |  kg/m^3/s    |
 KE1             | coef. for density stratif (Uf-Us)|   0          | 0 or 1         | -            |
 KE2             | coef. for turbulence modulation  |   0          | 0 or 1         | -            |
 KE3             | coef. for turbulence generation  |   0          | 0 or 1         | -            |
 KE4             | coef. for density stratif g      |   0          | 0 or 1         | -            |
+
+The turbulence model constants (Cmu, nutMax, etc.) are not read from this file: they are set in the coefficients dictionary of the RAS model in *turbulenceProperties.b*.
 
 
 */

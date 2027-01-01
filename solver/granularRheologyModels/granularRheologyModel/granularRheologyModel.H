@@ -69,6 +69,7 @@ class granularRheologyModel
 
     const volScalarField& alpha_;
     const surfaceScalarField& phia_;
+    const volVectorField& Ua_;
     const dimensionedScalar& rhoa_;
     const dimensionedScalar& da_;
     const dimensionedScalar& rhob_;
@@ -193,6 +194,10 @@ public:
 
 
     // Member Functions
+
+    //- Resize the member fields which are not registered to the mesh
+    //  (name already in use) after a topology change of the mesh
+    void topoChange();
 
     void solve
     (

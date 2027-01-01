@@ -1,4 +1,4 @@
-﻿/**
+/**
  * \file        tutorials_LES.doc
  * \author      Cyrille Bonamy and Julien Chauchat
  * \date        June 03, 2021
@@ -17,7 +17,7 @@ The Favre average turbulent kinetic energy (TKE) budget can be done during the s
 
 \subsection FavrePre-proces Pre-processing
 
-The tutorial is distributed with sedFoam under the folder sedFoamDirectory/tutorials/3DChanel180. 
+The tutorial is distributed with sedFoam under the folder sedFoamDirectory/tutorials/LES/3DChannel180. 
 
 \subsection Mesh-boudary Mesh and boundary conditions
 
@@ -115,7 +115,7 @@ In this tutorial, the particle-laden closed channel flow experimental configurat
 
 \subsection preprocChan Pre-processing
 
-This tutorial is distributed with SedFoam under the folder *sedFoamDirectory/tutorials/3DChannel560*.
+This tutorial is distributed with SedFoam under the folder *sedFoamDirectory/tutorials/LES/3DChannel560*.
 
 \subsection meshgen_Chan Mesh and boundary conditions
 
@@ -228,7 +228,7 @@ In this tutorial, the oscillatory sheet flow experimental configuration with fin
 
 \subsection preprocOdo Pre-processing
 
-This tutorial is distributed with SedFoam under the folder *sedFoamDirectory/tutorials/3DOscillSheetFlow*.
+This tutorial is distributed with SedFoam under the folder *sedFoamDirectory/tutorials/LES/3DOscillSheetFlow*.
 
 \subsection meshgen_Odo Mesh and boundary conditions
 
@@ -325,7 +325,7 @@ maxDeltaT      1e-3;
 
 As for the previous case, you can launch the computation by executing *Allrun*. The simulations is run in parallel on 16 cores.
 
-\subsection post_Chan Post-processing using python
+\subsection post_Odo Post-processing using python
 
 The post-processing python scripts *writedata_tuto3DOscillSheetFlow.py* and *plot_tuto3DOscillSheetFlow.py* are located in the folder *tutorials/Py*. To run this script, all the simulation outputs after 20s (and only them) should be reconstructed using the following command:
 

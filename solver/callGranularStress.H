@@ -34,7 +34,7 @@ if (granularRheology.dilatancy())
     (
      fvm::ddt(alphaPlastic)
      + fvm::div(phia, alphaPlastic, "div(phia,alphaPlastic)")
-     - fvm::Sp(fvc::div(phia), alphaPlastic)
+     - fvm::Sp(fvc::div(fvc::absolute(phia, Ua)), alphaPlastic)
      ==
      -fvc::Sp(delta*magDtensor, alphaPlastic)    );
     phi_pl_Eqn.relax();
@@ -131,7 +131,7 @@ else if (granularRheology.on())
     nuFra = granularRheology.mua()/ rhoa;
 
     nuEffa = sqr(Ct)*turbulenceb->nut() + nua + turbulencea->nut();
-    lambdaUa = nua*rhoa*scalar(0.0);
+    lambdaUa = granularRheology.lambda();
 
     muEff =   granularRheology.nuvb()*rhob*(1-alpha)+rho*turbulenceb->nut();
     muFra =    granularRheology.mua();
@@ -146,13 +146,14 @@ else if (granularRheology.on())
 //
 else
 {
-    nuEffa = sqr(Ct)*turbulenceb->nut() + nua;
+    // Ct model for the particle phase eddy viscosity (RAS) plus the particle
+    // phase SGS viscosity (LES)
+    nuEffa = sqr(Ct)*turbulenceb->nut() + nua + turbulencea->nut();
     nuEffb = turbulenceb->nut() + nub;
 
     // set pa and nuFra to zero if kineticTheory and granularRheology are off
     pa = pa*scalar(0.0);
     nuFra = nua*scalar(0.0);
-    nuEffa = nua + turbulencea->nut();
     lambdaUa = nua*rhoa*scalar(0.0);
 }
 // Add a numerical viscosity to damp the instabilities close to the outlet

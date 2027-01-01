@@ -181,3 +181,24 @@ volScalarField spherSigmaSGSa
     mesh,
     dimensionedScalar("zero", dimensionSet(0, 2, -2, 0, 0), 0.0)
 );
+
+// Initialize the spherical part of the SGS stress (LES) or of the fluid
+// Reynolds stress (RAS with fluidIsotropicTurbStress) as in the turbulence
+// correction loop, so that the first step and restarts start from the
+// model value instead of zero
+if (turbulencePropertiesb.get<word>("simulationType")=="LES")
+{
+    spherSigmaSGSb = turbulenceb->spherSigmaSGS();
+}
+else if
+(
+    fluidIsotropicTurbStress
+ && turbulencePropertiesb.get<word>("simulationType")=="RAS"
+)
+{
+    spherSigmaSGSb = turbulenceb->k();
+}
+if (turbulencePropertiesa.get<word>("simulationType")=="LES")
+{
+    spherSigmaSGSa = turbulencea->spherSigmaSGS();
+}

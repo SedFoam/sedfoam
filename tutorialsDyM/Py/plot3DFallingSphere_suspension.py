@@ -15,7 +15,7 @@ D=0.015 #diameter of the sphere
 data_TenCate_displacement = np.genfromtxt("DATA/tenCate2002displacementRe1.5.csv", delimiter=",", names=["X", "Y"])
 data_TenCate_vel = np.genfromtxt("DATA/tenCate2002velocityRe1.5.csv", delimiter=",", names=["X", "Y"])
 
-######## loading overSedDymFoam data without sediments using overset ########
+######## loading sedFoam data without sediments using overset ########
 time_noSediment = np.genfromtxt("DATA/fallingSphereNoSedimentOverset/time.txt",delimiter='\t', names=True)
 v_noSediment = np.genfromtxt("DATA/fallingSphereNoSedimentOverset/vz.txt",delimiter='\t', names=True)
 z_noSediment = np.genfromtxt("DATA/fallingSphereNoSedimentOverset/zcenter.txt",delimiter='\t', names=True)
@@ -29,7 +29,7 @@ for i in range(10,len(time_noSediment)-10):
 	v_noSediment_v.append(v_noSediment[i][0])
 	z_noSediment_v.append(z_noSediment[i][0]/D)
 	
-######## loading overSedDymFoam data without sediments using morphing mesh########
+######## loading sedFoam data without sediments using morphing mesh########
 time_noSediment_morph_d = np.genfromtxt("DATA/fallingSphereNoSedimentMorphing/time.txt",delimiter='\t', names=True)
 v_noSediment_morph_d = np.genfromtxt("DATA/fallingSphereNoSedimentMorphing/vz.txt",delimiter='\t', names=True)
 z_noSediment_morph_d = np.genfromtxt("DATA/fallingSphereNoSedimentMorphing/zcenter.txt",delimiter='\t', names=True)
@@ -43,7 +43,7 @@ for i in range(10,len(time_noSediment_morph_d)-10):
 	v_noSediment_morph.append(v_noSediment_morph_d[i][0])
 	z_noSediment_morph.append(z_noSediment_morph_d[i][0]/D)
 
-############## loading overSedDymFoam results ###########
+############## loading sedFoam results ###########
 sol="../FallingSphereSuspension"+DynamycMeshV+'/'
 if os.path.exists(sol+'time.txt')==False:
         print ("To generate the postprocessing files you need to execute makeFiles in the case first")   

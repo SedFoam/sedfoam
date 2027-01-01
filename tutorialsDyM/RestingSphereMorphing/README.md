@@ -1,7 +1,7 @@
  Resting sphere - Morphing approach
  ============
 
- This tutorial tests the ability of overSedDymFoam to capture the particle pressure and frictional stresses on a rigid body. We consider a rigid sphere with a diameter of D=0.015m  falling into a dense granular bed. The computational domain is assumed to be spherical. A horizontal sediment bed is included in the numerical simulation. The bed interface is located at a distance of 0.84D from the lowest point of the sphere.
+ This tutorial tests the ability of sedFoam to capture the particle pressure and frictional stresses on a rigid body. We consider a rigid sphere with a diameter of D=0.015m  falling into a dense granular bed. The computational domain is assumed to be spherical. A horizontal sediment bed is included in the numerical simulation. The bed interface is located at a distance of 0.84D from the lowest point of the sphere.
 
 
 Usage

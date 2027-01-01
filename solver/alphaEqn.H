@@ -55,6 +55,13 @@ License
         alpha.min(alphaMax);
         alpha.max(0);
 
+        // overset: no particles in the hole cells
+        if (oversetMesh)
+        {
+            alpha *= cellMask;
+            alpha.correctBoundaryConditions();
+        }
+
         beta = scalar(1.0) - alpha;
 
         if (debugInfo)

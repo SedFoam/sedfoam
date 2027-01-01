@@ -14,7 +14,7 @@ mv 0/pointDisplacement.unmapped 0/pointDisplacement
 decomposePar
 
 # Run sedFoam in parallel
-mpirun -np 12 overSedDymFoam_rbgh -parallel > log.out&
+mpirun -np 12 sedFoam_rbgh -parallel > log.out&
 
 #  Postprocessing
 echo "-------------------------------------------------------------------"

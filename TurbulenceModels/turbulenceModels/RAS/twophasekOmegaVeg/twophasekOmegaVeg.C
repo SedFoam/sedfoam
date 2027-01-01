@@ -418,7 +418,7 @@ void twophasekOmegaVeg<BasicTurbulenceModel>::correct()
     (
         fvm::ddt(omegas_)
       + fvm::div(phi, omegas_)
-      - fvm::Sp(fvc::div(phi), omegas_)
+      - fvm::Sp(divU, omegas_)
       - fvm::laplacian(DomegaEff(), omegas_)
       ==
       - fvm::SuSp (-alphaOmega_*G/ks_, omegas_)
@@ -454,7 +454,7 @@ void twophasekOmegaVeg<BasicTurbulenceModel>::correct()
     (
         fvm::ddt(ks_)
       + fvm::div(phi, ks_)
-      - fvm::Sp(fvc::div(phi), ks_)
+      - fvm::Sp(divU, ks_)
       - fvm::laplacian(DkEff(), ks_)
       ==
       - fvm::SuSp(-G/ks_, ks_)
@@ -484,7 +484,7 @@ void twophasekOmegaVeg<BasicTurbulenceModel>::correct()
     (
     fvm::ddt(kw_)
       + fvm::div(phi, kw_)
-      - fvm::Sp(fvc::div(phi), kw_)
+      - fvm::Sp(divU, kw_)
       - fvm::laplacian(DkEff(), kw_)
       ==
       //turbulent production by vegetation drag force

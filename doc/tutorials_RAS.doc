@@ -13,7 +13,7 @@ In this chapter multi-dimensional test cases are presented to illustrate the ful
 
 \section BoundaryLayer 1DBoundaryLayer: Single-phase turbulent boundary layer flow
 
-In this test case, tturbulence model k-omega (Wilcox, 1988) is validated for a single-phase boundary layer flow over a smooth surface. The numerical results are compared with the DNS results of Moser et al. (1999).  A water column of dimensionless height \f$h=1\f$ is moving over a flat plate driven by a pressure gradient imposed along the x-axis. In this configuation, there are no sediments and the volumetric concentration of particles is set to alpha=0. A sketch of the 1D vertical computational domain is presented below:
+In this test case, turbulence model k-omega (Wilcox, 1988) is validated for a single-phase boundary layer flow over a smooth surface. The numerical results are compared with the DNS results of Moser et al. (1999).  A water column of dimensionless height \f$h=1\f$ is moving over a flat plate driven by a pressure gradient imposed along the x-axis. In this configuration, there are no sediments and the volumetric concentration of particles is set to alpha=0. A sketch of the 1D vertical computational domain is presented below:
 
 @image html "Sketch1DBoundaryLayer.png" "Figure 1: Sketch of the numerical domain for the boudary layer shear flow configuration." width=400px
 @image latex "Sketch1DBoundaryLayer.png" "Figure 1: Sketch of the numerical domain for the boudary layer shear flow configuration"
@@ -709,13 +709,13 @@ In this tutorial, the experimental configuration from Roulund et al (2005) is re
 
 This tutorial is distributed with SedFoam under the folder *sedFoamDirectory/tutorials/RAS/3DScour*.
 
-A 1D boundary layer simulation needs to be run (see folder 1D and Allrun.pre) for fore information. The result of this simulations is then used to intialize the 3D configuation and to impose the inlet boundary condition.
+A 1D boundary layer simulation needs to be run (see folder 1D and Allrun.pre for more information). The result of this simulations is then used to initialize the 3D configuration and to impose the inlet boundary condition.
 
 \subsection meshgen_S3D Mesh generation
 
 The numerical domain dimensions are presented in figure 10. A cylinder of diameter \f$ D=10cm \f$ is placed 4 diameters away from the inlet. The overall domain dimensions were 13 diameters long, 8 diameters wide and 2 diameters high. The mesh is generated using the OpenFOAM utilities blockMesh and a perl script is used to create the blockMeshDict. A sediment bed layer having a thickness of D/4 is initially set-up except around the cylinder where a scour pit is created with a thickness D and a radius of 2D.  The sediments are made of medium sand with median diameter d =0.26 mm and density \f$ \rho_s = 2650 \ kg.m^{-3} \f$, the corresponding fall velocity of an individual grain in quiescent water is \f$ w_{fall}=3.4 \ 10^{-2}m/s \f$. The Shields parameter at the inlet and the Reynolds number are the same as is in Roulund et al. (2005), \f$ \theta = 0.19 \f$ and \f$ Re_D = 4.6 \ 10^4 \f$, respectively. For the sand layer, outside the scour pit, the mesh is composed of 100 vertical levels having a geometric distribution with a common ratio \f$ r_s=1.025\f$. In the scour pit, an additional 100 grid points are used with a geometric common ratio \f$ r_{pit}=1.010\f$.
 
-The mesh is generated using the perl script 'generateMeshDict_cyl_3dsedim.pl' using the folowing command:
+The mesh is generated using the perl script 'generateMeshDict_cyl_3dsedim.pl' using the following command:
 
 \verbatim
 perl generateMeshDict_cyl_3dsedim.pl 0.4 -0.025 0.0 0.2 -0.1 0.4 1.2 0.8
@@ -740,7 +740,7 @@ The boundary conditions have to be adapted from the RB case :
 
 \subsection PhysProp_S3D Physical properties
 
-The following variables are considered to reproduce the experimental results of Pailha et al. (2008):
+The following variables are considered to reproduce the experimental configuration of Roulund et al. (2005):
 
 
 <table>
@@ -835,23 +835,23 @@ The system/controlDict file indicates that for this case the time step is adapta
 As for the previous case, you can launch the computation by executing * Allrun *. The mesh is quite large and at least 100 cores are needed to perform this simulation.
 \subsection post_S3D Post-processing using paraview
 
-The post-processing is mostly performed using paraview. No python script is provided withthi configuration at the moment.
+The post-processing is mostly performed using paraview. No python script is provided with this configuration at the moment.
 
 \section Scour3DSqr 3DScourSqr: Scour around a vertical square cylinder
 
 In this tutorial, the hybrid RANS-LES k-omega 2006 SAS is applied to the live-bed configuration of scour around a vertical square cylinder.
 
-\subsection preprocS3D Pre-processing
+\subsection preprocS3DSqr Pre-processing
 
 This tutorial is distributed with SedFoam under the folder *sedFoamDirectory/tutorials/RAS/3DScourSqr*.
 
-Similarly as the 3DScour configuration, a 1D boundary layer simulation needs to be run and then used to intialize the 3D configuation and to impose the inlet boundary condition.
+Similarly as the 3DScour configuration, a 1D boundary layer simulation needs to be run and then used to initialize the 3D configuration and to impose the inlet boundary condition.
 
-\subsection meshgen_S3D Mesh generation
+\subsection meshgen_S3DSqr Mesh generation
 
 A square-based cylinder and \f$ D=10cm \f$ side is placed 4D away from the inlet. Numerical simulations have been performed with the following computational domain : 12D long, 8D wide and 2,5D high. The mesh is generated using the OpenFOAM utilities blockMesh with Lu, Ld and H the upstream, downstream, width length of the computational domain. A sediment bed layer having a thickness of D/2 is initially set-up. The sediments and hydrodynamics are similar as the 3DScour configuration.
 
-\subsection  BC_init_S3D Boundary and initial conditions
+\subsection  BC_init_S3DSqr Boundary and initial conditions
 
 The boundary conditions are very close to the 3DScour configuration :
 
@@ -863,7 +863,7 @@ The boundary conditions are very close to the 3DScour configuration :
 
 (iv) At the walls (including the cylinder), zero velocity (no-slip) is imposed for the three components and a small value is imposed for the turbulent kinetic energy (TKE) k.b. The boundary condition for \f$\omega.b\f$ is specified using the classical wall function from openFOAM at the cylinder and using a constant value is imposed at the bottom.
 
-\subsection PhysProp_S3D Physical properties
+\subsection PhysProp_S3DSqr Physical properties
 
 The transportProperties file for the 3DScourSqr is identical to the 3DScour configuration.
 
@@ -949,16 +949,16 @@ RAS
 }
 
 \endverbatim
-\subsection control_S3D Control
+\subsection control_S3DSqr Control
 
 The system/controlDict file indicates that for this case the time step is fixed at 0.0005 s.
 
-\subsection  lauch_S3D Computation launching
+\subsection  lauch_S3DSqr Computation launching
 
 As for the previous case, you can launch the computation by executing * Allrun *. The mesh is quite coarse and the simulation can be launched with 10 cores.
-\subsection post_S3D Post-processing using paraview
+\subsection post_S3DSqr Post-processing using paraview
 
-The post-processing is mostly performed using paraview. No python script is provided within configuration at the moment. A snapshot of the simulation with the hybrid model is shown next:
+The post-processing is mostly performed using paraview. No python script is provided with this configuration at the moment. A snapshot of the simulation with the hybrid model is shown next:
 
 @image html "3DScourSqrSAS.png" "Figure 11: Sediment interface with volume rendering at 20s using a hybrid \f$ k-\omega 2006 SAS\f$ turbulence model." width=600px
 @image latex "3DScourSqrSAS.png" "Figure 11: Sediment interface with volume rendering at 20s using a hybrid \f$ k-\omega 2006 SAS\f$ turbulence model."

@@ -354,7 +354,7 @@ void twophasekEpsilonVeg<BasicTurbulenceModel>::correct()
     (
         fvm::ddt(epsilons_)
       + fvm::div(phi, epsilons_)
-      - fvm::Sp(fvc::div(phi), epsilons_)
+      - fvm::Sp(divU, epsilons_)
       - fvm::laplacian(DepsilonEff(), epsilons_)
      ==
       - fvm::SuSp(-C1_*G/ks_, epsilons_)
@@ -380,7 +380,7 @@ void twophasekEpsilonVeg<BasicTurbulenceModel>::correct()
     (
         fvm::ddt(ks_)
       + fvm::div(phi, ks_)
-      - fvm::Sp(fvc::div(phi), ks_)
+      - fvm::Sp(divU, ks_)
       - fvm::laplacian(DkEff(), ks_)
      ==
       - fvm::SuSp(-G/ks_, ks_)
@@ -405,7 +405,7 @@ void twophasekEpsilonVeg<BasicTurbulenceModel>::correct()
     (
     fvm::ddt(kw_)
       + fvm::div(phi, kw_)
-      - fvm::Sp(fvc::div(phi), kw_)
+      - fvm::Sp(divU, kw_)
       - fvm::laplacian(DkEff(), kw_)
       ==
       //turbulent production by vegetation drag force

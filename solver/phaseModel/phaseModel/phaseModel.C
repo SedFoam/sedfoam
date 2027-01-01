@@ -65,7 +65,7 @@ Foam::phaseModel::phaseModel
     (
         dimensionedScalar::getOrDefault
         (
-            "aE",
+            "bE",
             dict_,
             dimless,
             1.8

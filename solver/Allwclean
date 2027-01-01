@@ -9,9 +9,7 @@ wclean libso ppModel
 wclean libso interfacialModels
 wclean libso kineticTheoryModels
 wclean
-cd overSedDymFoam
-wclean
-cd ../sedVegFoam
+cd sedVegFoam
 wclean
 
 #------------------------------------------------------------------------------

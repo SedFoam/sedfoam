@@ -203,6 +203,10 @@ public:
 
         // Member Functions
 
+        //- Resize the member fields which are not registered to the mesh
+        //  (name already in use) after a topology change of the mesh
+        void topoChange();
+
         void solve
         (
             const volTensorField& gradUat,

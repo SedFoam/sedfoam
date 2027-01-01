@@ -266,7 +266,7 @@ void twophasekEpsilon<BasicTurbulenceModel>::correct()
     (
         fvm::ddt(epsilon_)
       + fvm::div(phi, epsilon_)
-      - fvm::Sp(fvc::div(phi), epsilon_)
+      - fvm::Sp(divU, epsilon_)
       - fvm::laplacian(DepsilonEff(), epsilon_)
      ==
       - fvm::SuSp(-C1_*G/k_, epsilon_)
@@ -292,7 +292,7 @@ void twophasekEpsilon<BasicTurbulenceModel>::correct()
     (
         fvm::ddt(k_)
       + fvm::div(phi, k_)
-      - fvm::Sp(fvc::div(phi), k_)
+      - fvm::Sp(divU, k_)
       - fvm::laplacian(DkEff(), k_)
      ==
       - fvm::SuSp(-G/k_, k_)

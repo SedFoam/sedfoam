@@ -33,7 +33,7 @@ def moving_average(data, window_size):
         smoothed_data.append(avg)
     return smoothed_data
 
-############## loading overSedDymFoam results ###########
+############## loading sedFoam results ###########
 
 sol="../RestingSphereMorphing/"
 if os.path.exists(sol+'time.txt')==False:

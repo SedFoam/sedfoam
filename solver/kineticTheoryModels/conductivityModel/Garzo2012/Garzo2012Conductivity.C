@@ -92,7 +92,7 @@ Foam::tmp<Foam::volScalarField> Foam::Garzo2012Conductivity::kappa
     //Contact conductivity
     const volScalarField kappac = kappak*6./5*(1+e)*alpha*g0;
     //Bulk conductivity
-    const volScalarField kappab = 2/sqrtPi*(1+e)*(1+7/16*a2)*pow(alpha, 2)*g0;
+    const volScalarField kappab = 2/sqrtPi*(1+e)*(1+7./16*a2)*pow(alpha, 2)*g0;
 
     //Total conductivity accounting for saltation
     const volScalarField kappaTot = kappak + kappac + kappab;

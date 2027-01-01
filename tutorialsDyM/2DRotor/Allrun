@@ -18,5 +18,5 @@ runApplication setFields
 
 #funkySetFields -time 0
 decomposePar
-mpirun -np 3 overSedDymFoam_rbgh -parallel > log &
-#overSedDymFoam_rbgh > log &
+mpirun -np 3 sedFoam_rbgh -parallel > log &
+#sedFoam_rbgh > log &

@@ -329,7 +329,7 @@ void twophasekOmega<BasicTurbulenceModel>::correct()
     (
         fvm::ddt(omega_)
       + fvm::div(phi, omega_)
-      - fvm::Sp(fvc::div(phi), omega_)
+      - fvm::Sp(divU, omega_)
       - fvm::laplacian(DomegaEff(), omega_)
       ==
       - fvm::SuSp (-alphaOmega_*G/k_, omega_)
@@ -364,7 +364,7 @@ void twophasekOmega<BasicTurbulenceModel>::correct()
     (
         fvm::ddt(k_)
       + fvm::div(phi, k_)
-      - fvm::Sp(fvc::div(phi), k_)
+      - fvm::Sp(divU, k_)
       - fvm::laplacian(DkEff(), k_)
       ==
       - fvm::SuSp(-G/k_, k_)

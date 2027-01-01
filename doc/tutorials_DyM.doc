@@ -16,7 +16,7 @@ In this chapter we shall describe in detail the process of setup, simulation and
 
 
 
-Before launching any numerical simulation, make sure overSedDymFoam_rbgh is correctly installed and compiled:
+Before launching any numerical simulation, make sure sedFoam_rbgh is correctly installed and compiled:
 
 <ol>
 <li>First, download the the official SedFoam package:
@@ -30,7 +30,7 @@ Before launching any numerical simulation, make sure overSedDymFoam_rbgh is corr
         ./Allwmake
 
     The program should compile without problems and the binary
-    <code>overSedDymFoam_rbgh</code> and associated libraries
+    <code>sedFoam_rbgh</code> and associated libraries
     should be available in the $FOAM_USER_APPBIN and $FOAM_USER_LIBBIN directories.
 </ol>
 
@@ -39,6 +39,37 @@ To take full advantage of SedFoam and be able to run the postprocessing scripts 
         sudo apt install python3
 
 Further details can be found in section \ref install .
+
+\section DyMSolver Dynamic meshes in sedFoam_rbgh
+
+The main solver <code>sedFoam_rbgh</code> runs on a static mesh when there is no
+<code>constant/dynamicMeshDict</code>, and on a dynamic mesh otherwise: mesh motion (solid body,
+morphing, six-DoF), rotating zones with cyclicAMI patches, adaptive mesh refinement
+(<code>dynamicRefineFvMesh</code>, 3-D hexahedral meshes only) and overset meshes
+(<code>dynamicOversetFvMesh</code>). The overset stencil and the <code>oversetInterpolation</code>
+dictionary of fvSchemes are only needed for overset meshes.
+
+Optional entries of the PIMPLE dictionary (system/fvSolution):
+
+        correctPhi            false; // divergence-free flux after a mesh change ("pcorr" solver)
+        checkMeshCourantNo    false; // print the mesh Courant number
+        consistentAMIFlux     true;  // fluxes consistent across cyclicAMI interfaces
+        massFluxInterpolation false; // overset only
+        oversetAdjustPhi      false; // overset only
+        adjustZone            -1;    // overset only
+
+<code>correctPhi yes</code> is recommended for AMI and adaptive mesh refinement. With
+<code>dynamicRefineFvMesh</code>, list the surface fields in <code>correctFluxes</code> (the phase
+fluxes are rebuilt by the solver from the face velocities Ufa and Ufb after each mesh change):
+
+        correctFluxes
+        (
+            (phi none) (phi.a none) (phi.b none) (alphaPhi.a none) (betaPhi.b none)
+            (alphacf none) (betacf none) (ghf none) (faceMask none)
+        );
+
+Examples: tutorialsDyM/2DMixerAMI (rotating zone with cyclicAMI) and
+tutorialsDyM/3DSettlingCloudAMR (adaptive mesh refinement).
 
 
 \tableofcontents{xml:1}
@@ -183,7 +214,7 @@ The simulations will run in parallel on 4 cores by executing the following comma
 
 \verbatim
 decomposePar
-mpirun -np 4 overSedDymFoam_rbgh -parallel > log.out&
+mpirun -np 4 sedFoam_rbgh -parallel > log.out&
 \endverbatim
 
 One can skip all the previous steps and simply run the command *./Allrun* in the *tutorialsDyM/FallingSphereOverset* folder. It is worth mentioning that the output data will be stored in the *tutorialsDyM/FallingSphereOverset/sphereAndBackground* folder.
@@ -302,7 +333,7 @@ The simulations will run in parallel on 10 cores by executing the following comm
 
 \verbatim
 decomposePar
-mpirun -np 10 overSedDymFoam_rbgh -parallel > log.out&
+mpirun -np 10 sedFoam_rbgh -parallel > log.out&
 \endverbatim
 
 One can skip all the previous steps and simply run the command *./Allrun* in the *tutorialsDyM/FallingSphereMorphing* folder to launch the numerical case.
@@ -597,7 +628,7 @@ The simulations will run in parallel on 10 cores by executing the following comm
 
 \verbatim
 decomposePar
-mpirun -np 10 overSedDymFoam_rbgh -parallel > log.out&
+mpirun -np 10 sedFoam_rbgh -parallel > log.out&
 \endverbatim
 
 One can skip all the previous steps and simply run the command *./Allrun* in the *tutorialsDyM/RestingSphereMorphing* folder to launch the numerical case.
@@ -746,7 +777,7 @@ The simulations will run in parallel on 10 cores by executing the following comm
 
 \verbatim
 decomposePar
-mpirun -np 10 overSedDymFoam_rbgh -parallel > log.out&
+mpirun -np 10 sedFoam_rbgh -parallel > log.out&
 \endverbatim
 
 One can skip all the previous steps and simply run the command *./Allrun* in the *tutorialsDyM/2DCylinderUniformGranularFlow* folder to launch the numerical case.

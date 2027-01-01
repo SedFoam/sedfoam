@@ -13,7 +13,7 @@ runB = np.genfromtxt("DATA/Yade_B.csv", delimiter=",", names=["time", "posZ"])
 runC = np.genfromtxt("DATA/Yade_C.csv", delimiter=",", names=["time", "posZ"])
 runD = np.genfromtxt("DATA/Yade_D.csv", delimiter=",", names=["time", "posZ"])
 
-#################### loading overSedDymFoam results  ##############
+#################### loading sedFoam results  ##############
 
 sol = '../2DCylinderUniformGranularFlow/'
 if os.path.exists(sol+'time')==False:
@@ -44,7 +44,7 @@ plt.plot(runA["time"],runA["posZ"],color='orange',alpha=0.25,linestyle='-')
 plt.plot(runB["time"],runB["posZ"],color='orange',alpha=0.5,linestyle='-' )
 plt.plot(runC["time"],runC["posZ"],color='orange',alpha=0.75,linestyle='-' ,label='YADE' )
 plt.plot(runD["time"],runD["posZ"],color='orange',alpha=0.99,linestyle='-' )
-plt.plot(timeSed, Z_sed,color='b',alpha=0.99,linestyle='--',label='overSedDymFoam' )
+plt.plot(timeSed, Z_sed,color='b',alpha=0.99,linestyle='--',label='sedFoam' )
 
 plt.grid()
 plt.xlim([-0.05,8])

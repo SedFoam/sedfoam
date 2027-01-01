@@ -27,6 +27,7 @@ License
 #include "surfaceInterpolate.H"
 #include "mathematicalConstants.H"
 #include "fvCFD.H"
+#include "topoChangeField.H"
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
@@ -40,6 +41,7 @@ Foam::granularRheologyModel::granularRheologyModel
 :
     alpha_(phasea.alpha()),
     phia_(phasea.phi()),
+    Ua_(phasea.U()),
     rhoa_(phasea.rho()),
     da_(phasea.d()),
     rhob_(phaseb.rho()),
@@ -354,6 +356,20 @@ Foam::granularRheologyModel::~granularRheologyModel()
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
+void Foam::granularRheologyModel::topoChange()
+{
+    topoChangeField(pa_new_value);
+    topoChangeField(muI_);
+    topoChangeField(mua_);
+    topoChangeField(lambda_);
+    topoChangeField(pa_);
+    topoChangeField(p_p_total_);
+    topoChangeField(CohesionDistrb_);
+    topoChangeField(delta_);
+    topoChangeField(nuvb_);
+    topoChangeField(I_);
+}
+
 void Foam::granularRheologyModel::solve
 (
     const volScalarField& magD,
@@ -397,7 +413,7 @@ void Foam::granularRheologyModel::solve
     (
          fvm::ddt(pa_new_value)
          + fvm::div(phia_, pa_new_value, "div(phia,pa_new_value)")
-         - fvm::Sp(fvc::div(phia_), pa_new_value)
+         - fvm::Sp(fvc::div(fvc::absolute(phia_, Ua_)), pa_new_value)
         ==
         tau_inv_par*(pa_)
         -fvm::Sp(tau_inv_par, pa_new_value)
@@ -450,7 +466,7 @@ void Foam::granularRheologyModel::solve
     (
          fvm::ddt(CohesionDistrb_)
          + fvm::div(phia_, CohesionDistrb_, "div(phia,CohesionDistrb_)")
-         - fvm::Sp(fvc::div(phia_), CohesionDistrb_)
+         - fvm::Sp(fvc::div(fvc::absolute(phia_, Ua_)), CohesionDistrb_)
     );
     CohesionEqn.relax();
     CohesionEqn.solve();

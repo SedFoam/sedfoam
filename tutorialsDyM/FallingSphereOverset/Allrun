@@ -5,7 +5,7 @@ cd "${0%/*}" || exit                                # Run from this directory
 
 ./Allrun.pre
 
-(cd sphereAndBackground && mpirun -np 4 overSedDymFoam_rbgh -parallel > log.out&)
+(cd sphereAndBackground && mpirun -np 4 sedFoam_rbgh -parallel > log.out&)
 
 #  Postprocessing
 echo "-------------------------------------------------------------------"

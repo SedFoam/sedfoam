@@ -1,0 +1,55 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | Web:      www.OpenFOAM.org
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      dynamicMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dynamicFvMesh   dynamicRefineFvMesh;
+
+// Refine every 5 time steps
+refineInterval  5;
+
+// Refinement field and range: cells with 0.02 < alpha.a < 0.5 (cloud edges)
+field           alpha.a;
+lowerRefineLevel 0.02;
+upperRefineLevel 0.5;
+
+// Unrefine cells with alpha.a < unrefineLevel outside the refinement range
+unrefineLevel   10;
+
+// Number of buffer layers between refinement levels
+nBufferLayers   1;
+
+maxRefinement   1;
+maxCells        200000;
+
+// Surface fields on the new faces (the phase fluxes are rebuilt by the solver
+// from the face velocities Ufa and Ufb after each mesh change)
+correctFluxes
+(
+    (phi none)
+    (phi.a none)
+    (phi.b none)
+    (alphaPhi.a none)
+    (betaPhi.b none)
+    (alphacf none)
+    (betacf none)
+    (ghf none)
+    (faceMask none)
+);
+
+// Write the refinement level as a volScalarField
+dumpLevel       true;
+
+// ************************************************************************* //

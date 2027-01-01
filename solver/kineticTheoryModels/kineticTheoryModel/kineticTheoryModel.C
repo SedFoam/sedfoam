@@ -26,6 +26,7 @@ License
 #include "surfaceInterpolate.H"
 #include "mathematicalConstants.H"
 #include "fvCFD.H"
+#include "topoChangeField.H"
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
@@ -371,6 +372,21 @@ Foam::kineticTheoryModel::~kineticTheoryModel()
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
+void Foam::kineticTheoryModel::topoChange()
+{
+    topoChangeField(Theta_);
+    topoChangeField(mua_);
+    topoChangeField(muf_);
+    topoChangeField(muSaltCoef_);
+    topoChangeField(lambda_);
+    topoChangeField(pa_);
+    topoChangeField(pf_);
+    topoChangeField(ppMagf_);
+    topoChangeField(kappa_);
+    topoChangeField(kappaAlpha_);
+    topoChangeField(kappaSaltCoef_);
+}
+
 void Foam::kineticTheoryModel::solve
 (
     const volTensorField& gradUat,
@@ -567,7 +583,7 @@ void Foam::kineticTheoryModel::solve
      + fvm::div(phi, Theta_, "div(phi,Theta)")
      ==
        // Ps term.
-       fvm::SuSp(-PsCoeff*fvc::div(phia_), Theta_)
+       fvm::SuSp(-PsCoeff*fvc::div(fvc::absolute(phia_, Ua_)), Theta_)
        // production due to shear.
        + (tau && dU)
        // granular temperature conduction.

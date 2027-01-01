@@ -22,10 +22,11 @@ License
 
     You should have received a copy of the GNU General Public License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
-
 \*---------------------------------------------------------------------------*/
 
 #include "sedIncompressibleTurbulenceModel.H"
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
@@ -62,7 +63,7 @@ sedIncompressibleTurbulenceModel
 {}
 
 
-// * * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * //
+// * * * * * * * * * * * * * * * * Selectors * * * * * * * * * * * * * * * * //
 
 template<class TransportModel>
 Foam::autoPtr<Foam::sedIncompressibleTurbulenceModel<TransportModel>>
@@ -99,7 +100,7 @@ Foam::sedIncompressibleTurbulenceModel<TransportModel>::New
 }
 
 
-// * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+// * * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * //
 
 template<class TransportModel>
 Foam::tmp<Foam::volScalarField>
@@ -211,6 +212,6 @@ Foam::tmp<Foam::volScalarField>
 Foam::sedIncompressibleTurbulenceModel<TransportModel>::
 spherSigmaSGS()
 {
-    return spherSigmaSGS();
+    return (2.0/3.0)*this->k();
 }
 // ************************************************************************* //

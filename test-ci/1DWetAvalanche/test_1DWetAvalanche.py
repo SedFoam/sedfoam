@@ -34,7 +34,7 @@ try:
 except FileNotFoundError:
     print("foamListTimes : command not found")
     print("Do you have load OpenFoam environement?")
-    sys.exit(0)
+    sys.exit(1)
 output = proc.stdout.read()
 tread = output.decode().rstrip().split("\n")[0]
 

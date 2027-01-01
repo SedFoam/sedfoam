@@ -10,7 +10,7 @@ D=0.015 #diameter of the sphere
 data_TenCate_displacement = np.genfromtxt("DATA/tenCate2002displacementRe1.5.csv", delimiter=",", names=["X", "Y"])
 data_TenCate_vel = np.genfromtxt("DATA/tenCate2002velocityRe1.5.csv", delimiter=",", names=["X", "Y"])
 
-############## loading overSedDymFoam results ###########
+############## loading sedFoam results ###########
 
 sol="../FallingSphereMorphing/"
 if os.path.exists(sol+'time.txt')==False:

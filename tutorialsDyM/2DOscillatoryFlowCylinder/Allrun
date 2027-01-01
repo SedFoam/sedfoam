@@ -12,6 +12,6 @@ topoSet
 setFields
 decomposePar
 
-#mpirun -np 6 overSedDymFoam_rbgh -parallel > log&
-#overSedDymFoam_rbgh  > log&
+#mpirun -np 6 sedFoam_rbgh -parallel > log&
+#sedFoam_rbgh  > log&
 

@@ -12,7 +12,7 @@ setFields
 decomposePar
 
 # Run sedFoam
-mpirun -np 8  overSedDymFoam_rbgh  -parallel > log.out&
+mpirun -np 8  sedFoam_rbgh  -parallel > log.out&
 
 #  Postprocessing
 echo "-------------------------------------------------------------------"

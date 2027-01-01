@@ -153,7 +153,7 @@ if (this->runTime_.outputTime())
             IOobject::NO_READ,
             IOobject::AUTO_WRITE
        ),
-       fvc::div(phi)*kw_
+       divU*kw_
     );
     volScalarField WVeg
     (

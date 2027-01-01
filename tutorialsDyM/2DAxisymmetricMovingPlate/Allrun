@@ -24,4 +24,4 @@ funkySetFields -time 0
 
 decomposePar
 
-mpirun -np 6 overSedDymFoam_rbgh -parallel > log&
+mpirun -np 6 sedFoam_rbgh -parallel > log&

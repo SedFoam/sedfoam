@@ -51,6 +51,8 @@ Date
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
+#include "dynamicFvMesh.H"
+#include "CorrectPhi.H"
 #include "singlePhaseTransportModel.H"
 #include "sedIncompressibleTurbulenceModel.H"
 
@@ -64,11 +66,22 @@ Date
 
 #include "kineticTheoryModel.H"
 #include "granularRheologyModel.H"
+#include "topoChangeField.H"
+#include "consistentAMIFlux.H"
 #include "pimpleControl.H"
 #include "fvOptions.H"
 #include "fixedValueFvsPatchFields.H"
 //#include "IOMRFZoneList.H"
 //#include "IOMRFZoneList.H"
+
+// overset
+#include "oversetFvMeshBase.H"
+#include "cellCellStencilObject.H"
+#include "localMin.H"
+#include "interpolationCellPoint.H"
+#include "transform.H"
+#include "fvMeshSubset.H"
+#include "oversetAdjustPhi.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -77,8 +90,9 @@ int main(int argc, char *argv[])
  //   #include "postProcess.H"
     #include "setRootCase.H"
     #include "createTime.H"
-    #include "createMesh.H"
+    #include "createDynamicFvMesh.H"
     #include "createControl.H"
+    #include "createSedDyMControls.H"
 
 
     #include "readGravity.H"
@@ -87,6 +101,7 @@ int main(int argc, char *argv[])
     #include "createTwoPhaseTurbulenceVeg.H"
     #include "createTurbulence.H"
     #include "createFvOptions.H"
+    #include "createDyMFields.H"
 
     #include "initContinuityErrs.H"
     #include "createTimeControls.H"
@@ -113,15 +128,29 @@ int main(int argc, char *argv[])
        }
        else
        {
-           Info<< "Turbulence suspension coefficient SUS can't be negative"
-               << endl;
+           FatalErrorInFunction
+               << "Turbulence suspension coefficient SUS can't be negative"
+               << exit(FatalError);
        }
     }
     // Test on granular stress model
     if (kineticTheory.on() && granularRheology.on())
     {
-        Info<< "\nKinetic theory and granular rheology are set on." << endl;
-        Info<< " This option is not supported!" << endl;
+        FatalErrorInFunction
+            << "Kinetic theory and granular rheology are both set on."
+            << " This option is not supported!" << exit(FatalError);
+    }
+    // Ct model combined with a particle phase LES model
+    if
+    (
+        Ct.value() > 0
+     && turbulencePropertiesa.get<word>("simulationType") == "LES"
+    )
+    {
+        WarningInFunction
+            << "Ct > 0 with a LES model for the particle phase:"
+            << " the particle eddy viscosity Ct^2*nutb is added to the"
+            << " particle SGS viscosity." << endl;
     }
     // stress formulation
     Switch faceMomentum
@@ -132,11 +161,14 @@ int main(int argc, char *argv[])
         << endl;
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+    Info<< "fluidIsotropicTurbStress (-2/3 rhob beta k delta_ij in RAS) : "
+        << fluidIsotropicTurbStress << endl;
     Info<< "\nStarting time loop\n" << endl;
 
     while (runTime.run())
     {
         #include "readTwoPhaseEulerFoamControls.H"
+        #include "readSedDyMControls.H"
         #include "CourantNos.H"
         #include "alphaCourantNo.H"
         #include "setDeltaT.H"
@@ -146,6 +178,9 @@ int main(int argc, char *argv[])
 
 //      Apply a ramp in time on the gravity acceleration
         #include "gravityRamp.H"
+
+//      Mesh motion, topology changes and overset (dynamic mesh only)
+        #include "moveMesh.H"
 
 //      Pressure-velocity PIMPLE corrector loop
         while (pimple.loop())
@@ -186,6 +221,16 @@ int main(int argc, char *argv[])
                 if (turbulencePropertiesb.get<word>("simulationType")=="LES")
                 {
                     spherSigmaSGSb = turbulenceb->spherSigmaSGS();
+                }
+                // isotropic part of the fluid Reynolds stress,
+                // -2/3 rhob beta k delta_ij, in RAS (fluidIsotropicTurbStress)
+                else if
+                (
+                    fluidIsotropicTurbStress
+                 && turbulencePropertiesb.get<word>("simulationType")=="RAS"
+                )
+                {
+                    spherSigmaSGSb = turbulenceb->k();
                 }
                 turbulencea->correct();
                 if (turbulencePropertiesa.get<word>("simulationType")=="LES")

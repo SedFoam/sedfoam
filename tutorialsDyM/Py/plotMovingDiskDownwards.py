@@ -56,7 +56,7 @@ for i in range(len(timeLine_laminar)):
 
 plt.figure()
 plt.plot(dataSteiner['x'], dataSteiner['y'], linestyle='-', marker='o',color="k",label="Steiner")
-plt.plot(time,Sus_material_laminar,linestyle='--', linewidth=2, color='b',label='overSedDymFoam')
+plt.plot(time,Sus_material_laminar,linestyle='--', linewidth=2, color='b',label='sedFoam')
 plt.legend(prop={'size':7},loc=1)
 plt.xlabel('Time/$T_{lag}$ [$-$]', fontsize=15)
 plt.ylabel('Bead weight [$g$]', fontsize=15)

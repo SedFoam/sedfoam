@@ -16,7 +16,7 @@ FoamFile
 
 libs            ("liboverset.so");
 
-application     overSedDymFoam_rbgh;
+application     sedFoam_rbgh;
 
 startFrom       latestTime;
 

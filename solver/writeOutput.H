@@ -46,14 +46,14 @@ if (runTime.outputTime())
         volTensorField Rca(
             "Rca",
             ((2.0/3.0)*I)*((nuEffa+nuFra/(alpha+alphaSmall))*tr(gradUaT)
-            + spherSigmaSGSa)
+            + spherSigmaSGSa + CtIso*sqr(Ct)*turbulenceb->k())
             - (nuEffa+nuFra/(alpha+alphaSmall))*gradUaT
         );
 
         volTensorField Rca2(
             "Rca2",
             ((2.0/3.0)*I)*((alpha*nuEffa+nuFra)*tr(gradUaT)
-            + alpha*spherSigmaSGSa)
+            + alpha*spherSigmaSGSa + alpha*CtIso*sqr(Ct)*turbulenceb->k())
             - (alpha*nuEffa+nuFra)*gradUaT
         );
         volVectorField Ra(
